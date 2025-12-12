@@ -1,0 +1,228 @@
+TYPE html>
+<html lang="sw">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Seven Mgimba Password Checker</title>
+    <meta name="theme-color" content="#dc2626">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #dc2626 0%, #991b1b 50%, #7f1d1d 100%);
+            font-family: -apple-system, sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 32px 24px;
+            max-width: 450px;
+            width: 100%;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+        }
+        .header { text-align: center; margin-bottom: 32px; }
+        .app-icon { font-size: 56px; margin-bottom: 16px; }
+        h1 { color: white; font-size: 28px; margin-bottom: 8px; }
+        .subtitle { color: #fecaca; font-size: 14px; }
+        .input-wrapper { position: relative; margin-bottom: 16px; }
+        input {
+            width: 100%;
+            padding: 16px 50px 16px 16px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 16px;
+            color: white;
+            font-size: 16px;
+            outline: none;
+        }
+        input::placeholder { color: #fca5a5; }
+        .toggle-btn {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: white;
+            padding: 10px;
+            border-radius: 10px;
+            font-size: 20px;
+            cursor: pointer;
+        }
+        .strength-info { margin-top: 20px; display: none; }
+        .strength-info.show { display: block; }
+        .strength-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        .strength-label { color: #fecaca; font-weight: 600; }
+        .strength-value { font-weight: 700; }
+        .strength-value.weak { color: #fef08a; }
+        .strength-value.medium { color: #fcd34d; }
+        .strength-value.strong { color: #86efac; }
+        .strength-bar {
+            height: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 24px;
+        }
+        .strength-fill {
+            height: 100%;
+            transition: all 0.5s;
+            border-radius: 10px;
+        }
+        .strength-fill.weak { background: #fef08a; }
+        .strength-fill.medium { background: #fcd34d; }
+        .strength-fill.strong { background: #86efac; }
+        .requirements-title { color: #fecaca; font-weight: 700; margin-bottom: 14px; }
+        .requirement {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+        .icon {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            font-weight: 700;
+        }
+        .icon.passed { background: #86efac; color: #065f46; }
+        .icon.failed { background: rgba(255, 255, 255, 0.1); color: #fca5a5; }
+        .requirement-text { font-size: 14px; }
+        .requirement-text.passed { color: #fecaca; }
+        .requirement-text.failed { color: #fca5a5; }
+        .footer {
+            text-align: center;
+            margin-top: 28px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: #fecaca;
+            font-size: 13px;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <div class="header">
+            <div class="app-icon">🔒</div>
+            <h1>Seven Mgimba</h1>
+            <p class="subtitle">Password Checker</p>
+        </div>
+        <div class="input-wrapper">
+            <input type="password" id="passwordInput" placeholder="Andika password yako">
+            <button class="toggle-btn" id="toggleBtn">👁️</button>
+        </div>
+        <div id="strengthInfo" class="strength-info">
+            <div class="strength-header">
+                <span class="strength-label">Nguvu:</span>
+                <span class="strength-value" id="strengthValue"></span>
+            </div>
+            <div class="strength-bar">
+                <div class="strength-fill" id="strengthFill" style="width: 0%"></div>
+            </div>
+            <div class="requirements">
+                <p class="requirements-title">Mahitaji:</p>
+                <div class="requirement">
+                    <div class="icon failed" id="icon1">✗</div>
+                    <span class="requirement-text failed" id="text1">Angalau herufi 8</span>
+                </div>
+                <div class="requirement">
+                    <div class="icon failed" id="icon2">✗</div>
+                    <span class="requirement-text failed" id="text2">Herufi kubwa moja (A-Z)</span>
+                </div>
+                <div class="requirement">
+                    <div class="icon failed" id="icon3">✗</div>
+                    <span class="requirement-text failed" id="text3">Herufi ndogo moja (a-z)</span>
+                </div>
+                <div class="requirement">
+                    <div class="icon failed" id="icon4">✗</div>
+                    <span class="requirement-text failed" id="text4">Nambari moja (0-9)</span>
+                </div>
+                <div class="requirement">
+                    <div class="icon failed" id="icon5">✗</div>
+                    <span class="requirement-text failed" id="text5">Alama maalum moja (!@#$%)</span>
+                </div>
+            </div>
+        </div>
+        <div class="footer">🛡️ Salama • Hakuna data inayohifadhiwa</div>
+    </div>
+    <script>
+        const inp = document.getElementById('passwordInput');
+        const info = document.getElementById('strengthInfo');
+        const val = document.getElementById('strengthValue');
+        const fill = document.getElementById('strengthFill');
+        const btn = document.getElementById('toggleBtn');
+        let isVisible = false;
+        inp.addEventListener('input', check);
+        btn.addEventListener('click', () => {
+            isVisible = !isVisible;
+            inp.type = isVisible ? 'text' : 'password';
+            btn.textContent = isVisible ? '👁️‍🗨️' : '👁️';
+        });
+        function check() {
+            const p = inp.value;
+            if (p.length === 0) {
+                info.classList.remove('show');
+                return;
+            }
+            info.classList.add('show');
+            const c = {
+                len: p.length >= 8,
+                up: /[A-Z]/.test(p),
+                low: /[a-z]/.test(p),
+                num: /[0-9]/.test(p),
+                spec: /[\W_]/.test(p)
+            };
+            const pass = Object.values(c).filter(Boolean).length;
+            update(1, c.len);
+            update(2, c.up);
+            update(3, c.low);
+            update(4, c.num);
+            update(5, c.spec);
+            let s, w;
+            if (pass <= 2) {
+                s = 'weak';
+                val.textContent = 'Dhaifu';
+                w = '33%';
+            } else if (pass <= 4) {
+                s = 'medium';
+                val.textContent = 'Wastani';
+                w = '66%';
+            } else {
+                s = 'strong';
+                val.textContent = 'Imara';
+                w = '100%';
+            }
+            val.className = 'strength-value ' + s;
+            fill.className = 'strength-fill ' + s;
+            fill.style.width = w;
+        }
+        function update(n, ok) {
+            const icon = document.getElementById('icon' + n);
+            const text = document.getElementById('text' + n);
+            if (ok) {
+                icon.className = 'icon passed';
+                icon.textContent = '✓';
+                text.className = 'requirement-text passed';
+            } else {
+                icon.className = 'icon failed';
+                icon.textContent = '✗';
+                text.className = 'requirement-text failed';
+            }
+        }
+    </script>
+</body>
+  </html>
